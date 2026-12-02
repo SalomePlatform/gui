@@ -33,8 +33,8 @@ def minmax(context):
 
   from minmax_ui import Ui_Dialog
 
-  from salome.kernel import salome
-  from salome.kernel import SMESH
+  import salome
+  import SMESH
   from salome.smesh import smeshBuilder
   smesh = smeshBuilder.New()
 

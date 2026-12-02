@@ -33,8 +33,7 @@
 #pragma pop_macro("slots")
 
 #include <QHBoxLayout>
-#include <QScrollArea>
-#include <QSplitter>
+
 // Show extensions info
 #include <QTableWidget>
 #include <QTableWidgetItem>
@@ -83,9 +82,7 @@ void GraphWrapper::init(char *name, Agdesc_t desc /* = Agstrictdirected */, Agdi
   m_gvc = gvContext();
 }
 
-/*!Constructor.
-Creates the array and image in a splitter
-*/
+/*!Constructor.*/
 LightApp_ExtInfoDlg::LightApp_ExtInfoDlg(QWidget* parent)
 : QtxDialog(parent, true, true, ButtonFlags::OK)
 {
@@ -93,22 +90,15 @@ LightApp_ExtInfoDlg::LightApp_ExtInfoDlg(QWidget* parent)
 
   setObjectName("salome_ext_info_dialog");
   setWindowTitle(tr("EXT_INFO_CAPTION"));
-  setSizeGripEnabled(true); // allows resizing by the corner
+  setSizeGripEnabled(true);
   setButtonPosition(ButtonPosition::Center, ButtonFlags::OK);
 
-  // Create the main widgets
-  auto extInfoWidget = getExtListWidget(mainFrame());
-  auto extTreeWidget = getExtTreeWidget(mainFrame());
-
-  // Horizontal splitter: array | picture
-  auto splitter = new QSplitter(Qt::Horizontal, mainFrame());
-  splitter->addWidget(extInfoWidget);
-  splitter->addWidget(extTreeWidget);
-  splitter->setStretchFactor(0, 3);
-  splitter->setStretchFactor(1, 0);
+  auto extInfoWiget = getExtListWidget(mainFrame());
+  auto extTreeWiget = getExtTreeWidget(mainFrame());
 
   auto layout = new QHBoxLayout(mainFrame());
-  layout->addWidget(splitter);
+  layout->addWidget(extInfoWiget);
+  layout->addWidget(extTreeWiget);
 }
 
 /*!Destructor.*/
@@ -124,9 +114,9 @@ bool LightApp_ExtInfoDlg::fillExtListWidget(QTableWidget* extListWidget) const
 
   // Import Python module that manages SALOME extensions
   PyLockWrapper lck; // acquire GIL
-  PyObjWrapper extensionQuery = PyImport_ImportModule((char*)"SalomeOnDemandTK.extension_query_impl");
+  PyObjWrapper extensionQuery = PyImport_ImportModule((char*)"SalomeOnDemandTK.extension_query");
   auto extRootDir = getenv("SALOME_APPLICATION_DIR");
-  PyObjWrapper extInfoDict = PyObject_CallMethod(extensionQuery, (char*)"ext_info_list", (char*)"s", extRootDir);
+  PyObjWrapper extInfoDict = PyObject_CallMethod(extensionQuery, (char*)"ext_info_dict", (char*)"s", extRootDir);
   if (!extInfoDict)
   {
     PyErr_Print();
@@ -159,33 +149,26 @@ bool LightApp_ExtInfoDlg::fillExtListWidget(QTableWidget* extListWidget) const
   // Iterate name:info_list dictionary
   while (PyDict_Next(extInfoDict, &keyNamePos, &keyName, &infoList))
   {
-    // ---- Name column ----
-    auto nameItem = makeTableWidgetItem(keyName);
+    auto widgetItem = makeTableWidgetItem(keyName);
 
     // keyNamePos is already 1 on the first iteration, so we need to decrease it 
-    extListWidget->setItem(keyNamePos - 1, 0, nameItem);
+    extListWidget->setItem(keyNamePos - 1, 0, widgetItem);
 
-    // Tooltip = Description (assume infoList[0] = Description)
-    const char* tooltipStr = nullptr;
-    if (PyList_Size(infoList) >= 1)
+    // Iterate an extension info list
+    for (Py_ssize_t infoPos = 0; infoPos < PyList_Size(infoList); ++infoPos)
     {
-      PyObject* descriptionObj = PyList_GetItem(infoList, 0);
-      tooltipStr = PyUnicode_AsUTF8(descriptionObj);
-      nameItem->setToolTip(tooltipStr);
-    }
+      if (infoPos >= columnCount)
+      {
+        MESSAGE("Number of info items is greater than column count! Skip.\n");
+        break;
+      }
 
-    // ---- Size column ----
-    if (PyList_Size(infoList) >= 4) // infoList[3] = Size
-    {
-      PyObject* sizeObj = PyList_GetItem(infoList, 3);
-      auto sizeItem = makeTableWidgetItem(sizeObj);
+      auto info = PyList_GetItem(infoList, infoPos);
+      widgetItem = makeTableWidgetItem(info);
 
       // keyNamePos started from 1 instead of 0, so decrease
-      extListWidget->setItem(keyNamePos - 1, 1, sizeItem);
-
-      // Tooltip also on size column
-      if (tooltipStr)
-        sizeItem->setToolTip(tooltipStr);
+      // info need to be filled from column 1, so increase
+      extListWidget->setItem(keyNamePos - 1, infoPos + 1, widgetItem);
     }
   }
 
@@ -193,11 +176,6 @@ bool LightApp_ExtInfoDlg::fillExtListWidget(QTableWidget* extListWidget) const
 }
 
 /*! Return widget with info about installed extensions */
-/*!
-  * Creates the extensions table
-  * Columns: Name, Size
-  * Description is displayed as a tooltip
-*/
 QWidget* LightApp_ExtInfoDlg::getExtListWidget(QWidget* parent) const
 {
   MESSAGE("Make a widget to display extensions info...\n");
@@ -206,7 +184,7 @@ QWidget* LightApp_ExtInfoDlg::getExtListWidget(QWidget* parent) const
 
   // Setup the table params
   const QStringList headerLabels = {
-    "Name", "Size"
+    "Name", "Description", "Author", "Components", "Size"
     };
 
   extListWidget->setColumnCount(headerLabels.count());
@@ -232,7 +210,7 @@ bool LightApp_ExtInfoDlg::fillExtTreeGraph(const GraphWrapper& graph) const
 
   // Import Python module that manages SALOME extensions
   PyLockWrapper lck; // acquire GIL
-  PyObjWrapper extensionQuery = PyImport_ImportModule((char*)"SalomeOnDemandTK.extension_query_impl");
+  PyObjWrapper extensionQuery = PyImport_ImportModule((char*)"SalomeOnDemandTK.extension_query");
   auto extRootDir = getenv("SALOME_APPLICATION_DIR");
   PyObjWrapper dependencyTree = PyObject_CallMethod(extensionQuery, (char*)"dependency_tree", (char*)"s", extRootDir);
   if (!dependencyTree)
@@ -328,10 +306,5 @@ QWidget* LightApp_ExtInfoDlg::getExtTreeWidget(QWidget* parent) const
     extTreeWidget->load(renderExtTreeGraph(extTreeGraph));
   }
 
-    // scroll area
-    QScrollArea* extTreeScroll = new QScrollArea(parent);
-    extTreeScroll->setWidget(extTreeWidget);
-    extTreeScroll->setWidgetResizable(false);
-
-    return extTreeScroll;
+  return extTreeWidget;
 }

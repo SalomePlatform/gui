@@ -22,9 +22,9 @@
 #
 
 # Intialize the geompy factory with the active study
-from salome.kernel import salome
+import salome
 
-from salome.kernel import GEOM
+import GEOM
 from salome.geom import geomBuilder
 geompy = geomBuilder.New()
 

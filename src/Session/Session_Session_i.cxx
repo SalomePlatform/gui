@@ -107,7 +107,7 @@ SALOME_Session_i::~SALOME_Session_i()
 void SALOME_Session_i::NSregister()
 {
   CORBA::Object_var obref=_this();
-  SALOME_CMOD::Session_var pSession = SALOME_CMOD::Session::_narrow(obref);
+  SALOME::Session_var pSession = SALOME::Session::_narrow(obref);
   try
     {
       _NS->Register(pSession, "/Kernel/Session");
@@ -202,7 +202,7 @@ void SALOME_Session_i::Shutdown()
 }
 
 /*!
-  Send a SALOME_CMOD::StatSession structure (see idl) to the client
+  Send a SALOME::StatSession structure (see idl) to the client
   (presence of GUI)
 */
 /*class QtLock
@@ -213,7 +213,7 @@ public:
 };*/
 
 
-SALOME_CMOD::StatSession SALOME_Session_i::GetStatSession()
+SALOME::StatSession SALOME_Session_i::GetStatSession()
 {
   // update Session state
   _GUIMutex->lock();
@@ -227,13 +227,13 @@ SALOME_CMOD::StatSession SALOME_Session_i::GetStatSession()
   }
 
   // getting stat info
-  SALOME_CMOD::StatSession_var myStats = new SALOME_CMOD::StatSession;
+  SALOME::StatSession_var myStats = new SALOME::StatSession;
   if (activeStudy)
-    myStats->state = SALOME_CMOD::running ;
+    myStats->state = SALOME::running ;
   else if (_isShuttingDown)
-    myStats->state = SALOME_CMOD::shutdown ;
+    myStats->state = SALOME::shutdown ;
   else
-    myStats->state = SALOME_CMOD::asleep ;
+    myStats->state = SALOME::asleep ;
   myStats->activeGUI = _isGUI ;
 
   _GUIMutex->unlock();
@@ -331,7 +331,7 @@ void SALOME_Session_i::emitMessageOneWay(const char* theMessage)
   emitMessage(theMessage);
 }
 
-SALOME_CMOD::StringSeq* SALOME_Session_i::getSelection()
+SALOME::StringSeq* SALOME_Session_i::getSelection()
 {
 #ifdef __APPLE__
   // The selection manager is a GUI object: read it in the GUI thread
@@ -377,7 +377,7 @@ SALOME_CMOD::StringSeq* SALOME_Session_i::getSelection()
     selection[(CORBA::ULong)i] = CORBA::string_dup( entries[i].c_str() );
   return selection._retn();
 #else
-  SALOME_CMOD::StringSeq_var selection = new SALOME_CMOD::StringSeq;
+  SALOME::StringSeq_var selection = new SALOME::StringSeq;
   _GUIMutex->lock();
   if ( SUIT_Session::session() ) {
     LightApp_Application* app = dynamic_cast<LightApp_Application*>( SUIT_Session::session()->activeApplication() );

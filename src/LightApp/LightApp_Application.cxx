@@ -893,7 +893,7 @@ void LightApp_Application::addExtensionsActions(LightApp_ModuleAction* moduleAct
 
    // Import Python module that manages SALOME extensions.
   PyLockWrapper lck; // acquire GIL
-  PyObjWrapper extensionQuery = PyImport_ImportModule((char*)"SalomeOnDemandTK.extension_query_impl");
+  PyObjWrapper extensionQuery = PyImport_ImportModule((char*)"SalomeOnDemandTK.extension_query");
   PyObjWrapper installedExtensions = PyObject_CallMethod(
       extensionQuery, (char*)"ext_by_name", (char*)"s", extRootDir);
   if (!installedExtensions)
@@ -1276,9 +1276,9 @@ void LightApp_Application::onExtRemoving(const QString& title)
 
   // Import Python module that manages SALOME extensions.
   PyLockWrapper lck; // acquire GIL
-  PyObjWrapper extensionRemover = PyImport_ImportModule((char*)"salome.kernel.extension_remover_GUI");
+  PyObjWrapper extensionRemover = PyImport_ImportModule((char*)"SalomeOnDemandTK.extension_remover");
   PyObjWrapper removedModules = PyObject_CallMethod(
-      extensionRemover, (char*)"remove_salomex_withgui", (char*)"ss", extRootDir, extName.c_str());
+      extensionRemover, (char*)"remove_salomex", (char*)"ss", extRootDir, extName.c_str());
   if (!removedModules || removedModules == Py_None)
   {
     SUIT_MessageBox::warning(desktop(), tr("WRN_WARNING"), tr("WRN_FAILED_REMOVE_EXTENSION").arg(title));
@@ -1294,15 +1294,10 @@ void LightApp_Application::onExtRemoving(const QString& title)
 
   // Module's content was already removed on python remove_salomex call,
   // then all we do next - just remove UI items.
-  for (Py_ssize_t pos = 0; pos < PyList_Size(removedModules); ++pos)
-  {
-    // Get the current module's name
-    auto moduleNameItem = PyList_GetItem(removedModules, pos);
-    const QString moduleInnerName(PyUnicode_AsUTF8(moduleNameItem));
+  // Get the current module's name
+  const QString moduleInnerName(PyUnicode_AsUTF8(removedModules));
 
-    removeUserModule(moduleInnerName, moduleAction);
-  }
-
+  removeUserModule(moduleInnerName, moduleAction);
 
   // Remove an ext from UI
   if (moduleAction)

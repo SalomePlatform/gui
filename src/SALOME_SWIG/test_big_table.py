@@ -24,9 +24,9 @@
 # File   : test_big_table.py
 # Author : Vadim SANDLER, Open CASCADE S.A.S. (vadim.sandler@opencascade.com)
 #
-from salome.kernel import salome
+import salome
 import math
-from salome.kernel import SALOMEDS
+import SALOMEDS
 
 # >>> Getting study builder ==================================================
 myStudy = salome.myStudy

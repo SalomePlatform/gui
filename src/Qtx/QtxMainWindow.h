@@ -39,7 +39,7 @@ class QTX_EXPORT QtxMainWindow : public QMainWindow
   class Resizer;
 
 public:
-  QtxMainWindow( QWidget* = 0, Qt::WindowFlags = {} );
+  QtxMainWindow( QWidget* = 0, Qt::WindowFlags = 0 );
   virtual ~QtxMainWindow();
 
   bool              isOpaqueResize() const;

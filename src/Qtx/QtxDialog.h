@@ -87,7 +87,7 @@ public:
   } DialogFlags;
   
 public:
-  QtxDialog( QWidget* = 0, bool = false, bool = false, const int = Standard, Qt::WindowFlags = {} );
+  QtxDialog( QWidget* = 0, bool = false, bool = false, const int = Standard, Qt::WindowFlags = 0 );
   virtual ~QtxDialog();
   
   void             setDialogFlags( const int );

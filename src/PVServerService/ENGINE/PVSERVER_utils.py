@@ -19,13 +19,13 @@
 # Author : Adrien BRUNETON (CEA)
 #
 
-from salome.kernel import salome
+import salome
 from omniORB import CORBA
 from SALOME_NamingServicePy import SALOME_NamingServicePy_i
-from salome.kernel import SALOMEDS
+import SALOMEDS
 
 from PVServer_ServiceLoader import PVServer_ServiceLoader
-from salome.kernel import PVSERVER_ORB
+import PVSERVER_ORB
 
 ###
 # Get verbose level
@@ -57,7 +57,7 @@ __service__ = None
 __serviceLoader__ = None
 def getService():
     global __service__, __serviceLoader__
-    from salome.kernel import KernelBasis
+    import KernelBasis
     containerName = "FactoryServer"
     if KernelBasis.getSSLMode():
         if __service__ is None:

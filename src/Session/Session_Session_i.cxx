@@ -371,7 +371,7 @@ SALOME::StringSeq* SALOME_Session_i::getSelection()
   entries.swap( anEvent->myEntries );
   delete anEvent;
 
-  SALOME_CMOD::StringSeq_var selection = new SALOME_CMOD::StringSeq;
+  SALOME::StringSeq_var selection = new SALOME::StringSeq;
   selection->length( (CORBA::ULong)entries.size() );
   for ( size_t i = 0; i < entries.size(); i++ )
     selection[(CORBA::ULong)i] = CORBA::string_dup( entries[i].c_str() );

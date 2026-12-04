@@ -149,6 +149,13 @@ end
 
 if ( "${MY_PATH}" != "" ) setenv PATH ${MY_PATH}:${PATH}
 if ( "${MY_LD_LIBRARY_PATH}" != "" ) setenv LD_LIBRARY_PATH ${MY_LD_LIBRARY_PATH}:${LD_LIBRARY_PATH}
+if ( `uname -s` == "Darwin" && "${MY_LD_LIBRARY_PATH}" != "" ) then
+    if ( $?DYLD_LIBRARY_PATH ) then
+        setenv DYLD_LIBRARY_PATH ${MY_LD_LIBRARY_PATH}:${DYLD_LIBRARY_PATH}
+    else
+        setenv DYLD_LIBRARY_PATH ${MY_LD_LIBRARY_PATH}
+    endif
+endif
 if ( "${PYTHONPATH}" != "" ) setenv PYTHONPATH ${MY_PYTHONPATH}:${PYTHONPATH}
 
 ###

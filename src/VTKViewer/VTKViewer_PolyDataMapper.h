@@ -134,11 +134,26 @@ private:
   vtkSmartPointer<vtkImageData> ImageData;
 
   VTKViewer_OpenGLHelper OpenGLHelper;
+
+#ifdef __APPLE__
+  VTKViewer_GLhandle PointProgram;
+#else
   GLhandleARB PointProgram;
+#endif
+
 #ifdef VTK_OPENGL2
+#ifdef __APPLE__
+  VTKViewer_GLhandle VertexShader;
+  VTKViewer_GLhandle FragmentShader;
+#else
   GLhandleARB VertexShader;
   GLhandleARB FragmentShader;
+#endif
   GLuint      VertexArrayObject;
+#endif
+#ifdef __APPLE__
+  GLboolean   mySavedDepthTest;   // no glPushAttrib() in a core profile
+  GLint       mySavedDepthFunc;
 #endif
 
   struct Locations {

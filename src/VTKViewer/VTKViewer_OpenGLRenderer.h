@@ -61,10 +61,19 @@ private:
 
 #ifdef VTK_OPENGL2
   VTKViewer_OpenGLHelper OpenGLHelper;
+#ifdef __APPLE__
+  VTKViewer_GLhandle            BackgroundProgram;
+  VTKViewer_GLhandle            BackgroundVertexShader;
+  VTKViewer_GLhandle            BackgroundFragmentShader;
+#else
   GLhandleARB            BackgroundProgram;
   GLhandleARB            BackgroundVertexShader;
   GLhandleARB            BackgroundFragmentShader;
+#endif
   GLuint                 VertexArrayObject;
+#ifdef __APPLE__
+  bool                   BackgroundShaderFailed; // do not try to compile again at each rendering
+#endif
 
   struct Locations
   {
